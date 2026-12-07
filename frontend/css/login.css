@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bangers&family=Work+Sans:wght@400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bangers&family=Work+Sans:wght@400;500;600;700&display=swap");
 
 /* =========================================================================
    LOGIN — "Panel One"
@@ -25,7 +25,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -141,7 +142,10 @@ h1::before {
   border: 3px solid var(--ink);
   border-radius: 0;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 }
 
 #login-form input::placeholder {
@@ -180,7 +184,10 @@ h1::before {
   text-transform: uppercase;
   cursor: pointer;
   box-shadow: 5px 5px 0 var(--ink);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
 }
 
 #login-form button::after {
@@ -225,7 +232,9 @@ p a {
   text-decoration: none;
   border-bottom: 3px solid var(--ink);
   padding-bottom: 1px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 p a:hover,
@@ -262,7 +271,9 @@ p a:focus-visible {
   box-shadow: 5px 5px 0 var(--ink);
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
   z-index: 100;
 }
 
@@ -315,4 +326,14 @@ p a:focus-visible {
   * {
     transition: none !important;
   }
+}
+.cooldown-timer {
+  margin-top: 12px;
+  text-align: center;
+  font-family: "Bangers", cursive;
+  letter-spacing: 1px;
+  color: #e63946;
+}
+.cooldown-timer:empty {
+  display: none;
 }
