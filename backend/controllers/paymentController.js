@@ -39,7 +39,6 @@ const verifyPayment = async (req, res) => {
       razorpay_payment_id,
       razorpay_signature,
       items,
-      totalAmount,
     } = req.body;
 
     // Step 1: rebuild the signature ourselves, using the SAME data + our secret key
@@ -89,23 +88,25 @@ const verifyPayment = async (req, res) => {
       });
     }
 
-    const rzpOrdedr = await razorpayInstance.orders.fetch(razorpay_order_id);
-    if (rzpOrdedr.amount !== Math.round(total * 1000)) {
+    const rzpOrder = await razorpayInstance.orders.fetch(razorpay_order_id);
+    if (rzpOrder.amount !== Math.round(total * 100)) {
       return res.status(400).json({ message: "amount mismatch" });
     }
+
+    const newOrder = await order.create({
+      items: verifiedItems,
+      totalAmount: total,
+      userId: req.user.id,
+      status: "paid",
+      paymentId: razorpay_payment_id,
+    });
+
     for (const item of verifiedItems) {
       await Book.findByIdAndUpdate(item.bookId, {
         $inc: { stock: -item.quantity },
       });
     }
     // Step 4: create the actual order in our own database
-    const newOrder = await order.create({
-      items,
-      totalAmount,
-      userId: req.user.id,
-      status: "paid",
-      paymentId: razorpay_payment_id,
-    });
 
     res.status(200).json(newOrder);
   } catch (e) {

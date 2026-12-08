@@ -22,7 +22,7 @@ const orderSchema = new mongoose.Schema(
     ],
     totalAmount: { type: Number, required: true },
     status: { type: String, default: "pending" },
-    paymentId: { type: String, unique: true },
+    paymentId: { type: String, unique: true, sparse: true },
   },
   { timestamps: true },
 );
