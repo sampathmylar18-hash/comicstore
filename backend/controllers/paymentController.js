@@ -6,14 +6,19 @@ const Book = require("../models/book-model");
 const createRazorpayOrder = async (req, res) => {
   try {
     const { items } = req.body;
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ message: "cart is empty" });
+    }
+
     let total = 0;
     for (const item of items) {
       const book = await Book.findById(item.bookId);
-      if (!book) return res.status(404).json({ message: "book not found" });
+      if (!book || !Number.isInteger(item.quantity) || item.quantity <= 0)
+        return res.status(400).json({ message: "Invalid cart" });
       total += book.price * item.quantity;
     }
     const razorpayOrder = await razorpayInstance.orders.create({
-      amount: Math.round(totalAmount * 100),
+      amount: Math.round(total * 100),
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
     });
@@ -48,7 +53,16 @@ const verifyPayment = async (req, res) => {
       return res.status(400).json({ message: "payment verification failed" });
     }
 
+    if (await order.findOne({ paymentId: razorpay_payment_id })) {
+      return res.status(409).json({ message: "payment already processed" });
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ message: "cart is empty" });
+    }
     // Step 3: signature matches — payment is genuine. Now check + decrement stock
+    let total = 0;
+    const verifiedItems = [];
     for (const item of items) {
       const book = await Book.findById(item.bookId);
 
@@ -57,14 +71,29 @@ const verifyPayment = async (req, res) => {
           .status(404)
           .json({ message: `book not found : ${item.title}` });
       }
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        return res.status(400).json({ message: "invalid quantity" });
+      }
       if (book.stock < item.quantity) {
         return res.status(400).json({
           message: `not enough stock for "${book.title}".only ${book.stock} left`,
         });
       }
+      total += book.price * item.quantity;
+      verifiedItems.push({
+        bookId: book._id,
+        title: book.title,
+        price: book.price,
+        quantity: item.quantity,
+        image: book.image,
+      });
     }
 
-    for (const item of items) {
+    const rzpOrdedr = await razorpayInstance.orders.fetch(razorpay_order_id);
+    if (rzpOrdedr.amount !== Math.round(total * 1000)) {
+      return res.status(400).json({ message: "amount mismatch" });
+    }
+    for (const item of verifiedItems) {
       await Book.findByIdAndUpdate(item.bookId, {
         $inc: { stock: -item.quantity },
       });
@@ -80,6 +109,9 @@ const verifyPayment = async (req, res) => {
 
     res.status(200).json(newOrder);
   } catch (e) {
+    if (e.code === 11000) {
+      return res.status(409).json({ message: "payment already processed" });
+    }
     console.error(e);
     res.status(500).json({ message: "payment verifcation error" });
   }
