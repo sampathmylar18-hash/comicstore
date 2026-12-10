@@ -24,7 +24,6 @@ const register = async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role,
       otp,
       otpExpiry,
       isVerified,
@@ -63,7 +62,6 @@ const login = async (req, res) => {
     );
 
     res.json({ token, name: user.name, role: user.role });
-    console.log({ token, name: user.name, role: user.role });
   } catch (e) {
     res.status(500).json({ message: e.message });
   }

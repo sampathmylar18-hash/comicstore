@@ -1,10 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const {
-  createOrder,
-  getAllOrders,
-  getMyOrders,
-} = require("../controllers/orderController");
+const { getAllOrders, getMyOrders } = require("../controllers/orderController");
 const { protect, isAdmin } = require("../middlewares/authMiddle");
 
 router.get("/get", protect, isAdmin, getAllOrders);
