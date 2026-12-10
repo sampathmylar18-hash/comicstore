@@ -5,8 +5,8 @@ A full-stack e-commerce store for books and comics, with **Razorpay payments (te
 This is the extended version of [`ecommerce-bookstore`](https://github.com/sampathmylar18-hash/ecommerce-bookstore), which is the deployed one ([live demo](https://sammyys-comicstore.onrender.com/)). Sending email (Nodemailer) didn't work on the free hosting I tried (Vercel and Render), so this version, with real payments and real OTP emails, is built to **run locally**.
 
 ![Otp page](images/otp.png)
-![RazorPay Payment page](images/razorpay.png)
-![Home Page](images/home.png)
+![RazorPay Payment page](images/razorpay payment.png)
+![Home Page](images/HomePage.png)
 
 ## Features
 
