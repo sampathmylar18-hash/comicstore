@@ -89,6 +89,8 @@ if (loginForm) {
 function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("role");
+  localStorage.removeItem("name");
+  localStorage.removeItem("cart");
   showToast("Logout  Successful");
   setTimeout(() => {
     window.location.href = "index.html";
